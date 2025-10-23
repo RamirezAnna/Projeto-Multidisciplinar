@@ -8,13 +8,25 @@
 </head>
 <body>
   <header>
-    <h1>Projeto Multidisciplinar</h1>
-    <p>Semana 1 — POO auditada por IA</p>
+    <div class="header-inner">
+      <h1>Projeto Multidisciplinar</h1>
+      <p>Semana 1 — POO auditada por IA</p>
+    </div>
+    <nav class="controls">
+      <button id="btn-fake" class="btn">Usar dados falsos</button>
+      <button id="btn-fetch" class="btn btn-primary">Carregar do DB (Data API)</button>
+      <span id="status" class="status">Pronto</span>
+    </nav>
   </header>
 
   <main>
-    <section id="restaurantes"></section>
+    <section id="restaurantes" class="grid"></section>
+    <div id="empty" class="card empty">Nenhum restaurante carregado. Use os botões acima.</div>
   </main>
+
+  <footer>
+    <small>Projeto de aprendizado — não exponha chaves privadas.</small>
+  </footer>
 
   <script src="app.js"></script>
 </body>

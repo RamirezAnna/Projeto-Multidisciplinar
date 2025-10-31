@@ -4,28 +4,51 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Projeto Multidisciplinar - V1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <h1>Projeto Multidisciplinar</h1>
-      <p>Semana 1 — POO auditada por IA</p>
+  <header class="site-header">
+    <div class="topbar">
+      <div class="brand">BoaMesa</div>
+      <nav class="top-links">
+        <a href="#">Registre-se</a>
+        <a href="#">Login</a>
+        <a href="#">Contato</a>
+      </nav>
     </div>
-    <nav class="controls">
-      <button id="btn-fake" class="btn">Usar dados falsos</button>
-      <button id="btn-fetch" class="btn btn-primary">Carregar do DB (Data API)</button>
-      <span id="status" class="status">Pronto</span>
-    </nav>
+    <div class="header-inner">
+      <div>
+        <h1>Projeto Multidisciplinar</h1>
+        <p>Semana 1 — POO auditada por IA</p>
+      </div>
+      <nav class="controls">
+        <button id="btn-fake" class="btn">Usar dados falsos</button>
+        <button id="btn-fetch" class="btn btn-primary">Carregar do DB (Data API)</button>
+        <span id="status" class="status">Pronto</span>
+      </nav>
+    </div>
   </header>
 
+  <section class="hero">
+    <div class="hero-inner">
+      <h2>Descubra sabores incríveis</h2>
+      <p>Alterne categorias: pratos, bebidas, sobremesas e especiais.</p>
+      <a href="#restaurantes" class="btn btn-cta">Ver restaurantes</a>
+    </div>
+  </section>
+
   <main>
-    <section id="restaurantes" class="grid"></section>
-    <div id="empty" class="card empty">Nenhum restaurante carregado. Use os botões acima.</div>
+    <div class="container">
+      <section id="restaurantes" class="grid"></section>
+      <div id="empty" class="card empty">Nenhum restaurante carregado. Use os botões acima.</div>
+    </div>
   </main>
 
   <footer>
-    <small>Projeto de aprendizado — não exponha chaves privadas.</small>
+    <div class="footer-inner">
+      <small>Projeto de aprendizado — não exponha chaves privadas.</small>
+    </div>
   </footer>
 
   <script src="app.js"></script>

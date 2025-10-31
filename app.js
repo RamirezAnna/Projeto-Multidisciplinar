@@ -24,16 +24,83 @@ class Restaurante {
   }
 
   render() {
+    // Cria card do restaurante com abas de categoria
     const el = document.createElement('div')
     el.className = 'card'
-    el.innerHTML = `
-      <h2>${this.nome}</h2>
-      <small>${this.endereco}</small>
-      <h3>Cardápio</h3>
-      <ul>
-        ${this.cardapio.map(p => `<li>${p.nome} - R$ ${p.preco.toFixed(2)}</li>`).join('')}
-      </ul>
-    `
+
+    const header = document.createElement('div')
+    header.className = 'rest-header'
+    const info = document.createElement('div')
+    info.className = 'rest-info'
+    const h3 = document.createElement('h3')
+    h3.textContent = this.nome
+    const small = document.createElement('small')
+    small.textContent = this.endereco
+    info.appendChild(h3)
+    info.appendChild(small)
+    header.appendChild(info)
+
+    el.appendChild(header)
+
+    // Determina categorias disponíveis (sempre inclui 'Todos')
+    const categories = Array.from(new Set(this.cardapio.map(p => p.categoria || 'Pratos')))
+    if(!categories.includes('Todos')) categories.unshift('Todos')
+
+    const tabs = document.createElement('div')
+    tabs.className = 'tabs'
+    categories.forEach((cat, idx) => {
+      const b = document.createElement('button')
+      b.className = 'tab-btn' + (idx === 0 ? ' active' : '')
+      b.textContent = cat
+      b.dataset.category = cat
+      tabs.appendChild(b)
+    })
+    el.appendChild(tabs)
+
+    const list = document.createElement('div')
+    list.className = 'menu-list'
+    el.appendChild(list)
+
+    // Função que popula a lista com itens da categoria selecionada
+    function renderItems(category){
+      list.innerHTML = ''
+      let items = this.cardapio || []
+      if(category && category !== 'Todos'){
+        items = items.filter(i => (i.categoria || 'Pratos') === category)
+      }
+      if(items.length === 0){
+        const empty = document.createElement('div')
+        empty.className = 'empty'
+        empty.textContent = 'Nenhum item nesta categoria.'
+        list.appendChild(empty)
+        return
+      }
+      items.forEach(i => {
+        const row = document.createElement('div')
+        row.className = 'menu-item'
+        const left = document.createElement('div')
+        left.innerHTML = `<strong>${i.nome}</strong><div class="meta">${(i.ingredientes||[]).slice(0,3).join(', ')}</div>`
+        const right = document.createElement('div')
+        right.innerHTML = `<div>R$ ${Number(i.preco||0).toFixed(2)}</div>`
+        row.appendChild(left)
+        row.appendChild(right)
+        list.appendChild(row)
+      })
+    }
+
+    // Inicializa com a primeira categoria (Todos)
+    renderItems.call(this, categories[0])
+
+    // Conecta eventos das abas
+    tabs.querySelectorAll('.tab-btn').forEach(b => {
+      b.addEventListener('click', (ev) => {
+        tabs.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'))
+        b.classList.add('active')
+        const cat = b.dataset.category
+        renderItems.call(this, cat)
+      })
+    })
+
     return el
   }
 }
@@ -113,10 +180,19 @@ function renderRestaurantes(list){
 function loadFakeData(){
   setStatus('Usando dados locais')
   const r1 = new Restaurante('Cantina do Bairro', 'Rua A, 123')
+  // adiciona categoria aos pratos para as abas: Pratos, Bebidas, Sobremesas, Especiais
   const p1 = new Prato('Lasanha', 35.5, ['massa', 'queijo', 'molho'])
+  p1.categoria = 'Pratos'
   const p2 = new Prato('Salada', 18.0, ['alface', 'tomate', 'azeite'])
+  p2.categoria = 'Pratos'
+  const p3 = new Prato('Suco de Laranja', 8.5, ['laranja'])
+  p3.categoria = 'Bebidas'
+  const p4 = new Prato('Pudim', 12.0, ['leite', 'ovos', 'açúcar'])
+  p4.categoria = 'Sobremesas'
   r1.adicionarPrato(p1)
   r1.adicionarPrato(p2)
+  r1.adicionarPrato(p3)
+  r1.adicionarPrato(p4)
   renderRestaurantes([r1])
 }
 
@@ -137,8 +213,13 @@ async function loadFromApi(){
     const data = payload.data || []
     const restaurantes = data.map(r => {
       const rest = new Restaurante(r.nome || r.name || 'Sem nome', r.endereco || r.address || '')
-      const itens = r.cardapio || r.cardapio || r.menu || []
-      itens.forEach(it => rest.adicionarPrato(new Prato(it.nome || it.name, Number(it.preco || it.price || 0), it.ingredientes || it.ingredients || [])))
+      const itens = r.cardapio || r.menu || []
+      itens.forEach(it => {
+        const prato = new Prato(it.nome || it.name || 'Sem título', Number(it.preco || it.price || 0), it.ingredientes || it.ingredients || [])
+        // Mapeia possíveis campos de categoria do backend
+        prato.categoria = it.categoria || it.category || it.tipo || 'Pratos'
+        rest.adicionarPrato(prato)
+      })
       return rest
     })
 

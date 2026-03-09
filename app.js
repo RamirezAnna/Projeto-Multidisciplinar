@@ -157,6 +157,80 @@ class Musica {
 const container = document.getElementById('restaurantes')
 const empty = document.getElementById('empty')
 const statusEl = document.getElementById('status')
+const addSection = document.getElementById('add-section')
+const addDishForm = document.getElementById('add-dish-form')
+const dishRestaurant = document.getElementById('dish-restaurant')
+const dishName = document.getElementById('dish-name')
+const dishPrice = document.getElementById('dish-price')
+const dishCategory = document.getElementById('dish-category')
+const dishIngredients = document.getElementById('dish-ingredients')
+
+const linkLogin = document.getElementById('link-login')
+const linkRegister = document.getElementById('link-register')
+const linkLogout = document.getElementById('link-logout')
+const userBadge = document.getElementById('user-badge')
+
+const authModal = document.getElementById('auth-modal')
+const authTitle = document.getElementById('auth-title')
+const authForm = document.getElementById('auth-form')
+const authUser = document.getElementById('auth-user')
+const authPass = document.getElementById('auth-pass')
+const authSubmit = document.getElementById('auth-submit')
+const authCancel = document.getElementById('auth-cancel')
+
+let restaurantesAtuais = []
+let authMode = 'login'
+let currentUser = localStorage.getItem('boamesa-current-user') || ''
+
+const USERS_KEY = 'boamesa-users'
+
+function getUsers(){
+  try{
+    const raw = localStorage.getItem(USERS_KEY)
+    return raw ? JSON.parse(raw) : []
+  }catch(_err){
+    return []
+  }
+}
+
+function saveUsers(users){
+  localStorage.setItem(USERS_KEY, JSON.stringify(users))
+}
+
+function openAuthModal(mode){
+  authMode = mode
+  const isRegister = mode === 'register'
+  authTitle.textContent = isRegister ? 'Registrar' : 'Login'
+  authSubmit.textContent = isRegister ? 'Registrar' : 'Entrar'
+  authUser.value = ''
+  authPass.value = ''
+  authModal.style.display = 'flex'
+  authUser.focus()
+}
+
+function closeAuthModal(){
+  authModal.style.display = 'none'
+}
+
+function updateAuthUi(){
+  const isLogged = Boolean(currentUser)
+  linkLogin.style.display = isLogged ? 'none' : 'inline'
+  linkRegister.style.display = isLogged ? 'none' : 'inline'
+  linkLogout.style.display = isLogged ? 'inline' : 'none'
+  userBadge.style.display = isLogged ? 'inline' : 'none'
+  userBadge.textContent = isLogged ? `Olá, ${currentUser}` : ''
+  addSection.style.display = isLogged ? 'block' : 'none'
+}
+
+function refreshRestaurantOptions(){
+  dishRestaurant.innerHTML = ''
+  restaurantesAtuais.forEach((rest, index) => {
+    const option = document.createElement('option')
+    option.value = String(index)
+    option.textContent = rest.nome
+    dishRestaurant.appendChild(option)
+  })
+}
 
 function setStatus(text){
   statusEl.textContent = text
@@ -167,13 +241,16 @@ function clearContainer(){
 }
 
 function renderRestaurantes(list){
+  restaurantesAtuais = list || []
   clearContainer()
   if(!list || list.length === 0){
     empty.style.display = 'block'
+    refreshRestaurantOptions()
     return
   }
   empty.style.display = 'none'
   list.forEach(r => container.appendChild(r.render()))
+  refreshRestaurantOptions()
 }
 
 // Função que retorna dados falsos (para desenvolvimento offline)
@@ -235,8 +312,111 @@ async function loadFromApi(){
 document.getElementById('btn-fake').addEventListener('click', ()=>{ loadFakeData() })
 document.getElementById('btn-fetch').addEventListener('click', ()=>{ loadFromApi() })
 
+// Hooks de autenticação
+linkLogin.addEventListener('click', (ev) => {
+  ev.preventDefault()
+  openAuthModal('login')
+})
+
+linkRegister.addEventListener('click', (ev) => {
+  ev.preventDefault()
+  openAuthModal('register')
+})
+
+linkLogout.addEventListener('click', (ev) => {
+  ev.preventDefault()
+  currentUser = ''
+  localStorage.removeItem('boamesa-current-user')
+  updateAuthUi()
+  setStatus('Logout realizado')
+})
+
+authCancel.addEventListener('click', () => {
+  closeAuthModal()
+})
+
+authForm.addEventListener('submit', (ev) => {
+  ev.preventDefault()
+  const username = authUser.value.trim()
+  const password = authPass.value
+
+  if(!username || !password){
+    setStatus('Preencha usuário e senha')
+    return
+  }
+
+  const users = getUsers()
+
+  if(authMode === 'register'){
+    const exists = users.find(u => u.username === username)
+    if(exists){
+      setStatus('Usuário já existe')
+      return
+    }
+    users.push({ username, password })
+    saveUsers(users)
+    currentUser = username
+    localStorage.setItem('boamesa-current-user', username)
+    updateAuthUi()
+    closeAuthModal()
+    setStatus('Registro realizado com sucesso')
+    return
+  }
+
+  const valid = users.find(u => u.username === username && u.password === password)
+  if(!valid){
+    setStatus('Login inválido')
+    return
+  }
+
+  currentUser = username
+  localStorage.setItem('boamesa-current-user', username)
+  updateAuthUi()
+  closeAuthModal()
+  setStatus('Login realizado com sucesso')
+})
+
+// Hook de adicionar prato
+addDishForm.addEventListener('submit', (ev) => {
+  ev.preventDefault()
+
+  if(!currentUser){
+    setStatus('Faça login para adicionar itens')
+    return
+  }
+
+  const index = Number(dishRestaurant.value)
+  const rest = restaurantesAtuais[index]
+  if(!rest){
+    setStatus('Selecione um restaurante válido')
+    return
+  }
+
+  const nome = dishName.value.trim()
+  const preco = Number(dishPrice.value)
+  const categoria = dishCategory.value
+  const ingredientes = dishIngredients.value
+    .split(',')
+    .map(i => i.trim())
+    .filter(Boolean)
+
+  if(!nome || Number.isNaN(preco)){
+    setStatus('Preencha nome e preço válidos')
+    return
+  }
+
+  const prato = new Prato(nome, preco, ingredientes)
+  prato.categoria = categoria
+  rest.adicionarPrato(prato)
+
+  renderRestaurantes(restaurantesAtuais)
+  addDishForm.reset()
+  setStatus('Item adicionado com sucesso')
+})
+
 // Inicialização mínima
 empty.style.display = 'block'
+updateAuthUi()
 setStatus('Pronto')
 
 // Observação: cole aqui os comentários/respostas do Copilot para cada classe/método conforme exigido pela atividade.

@@ -12,8 +12,10 @@
     <div class="topbar">
       <div class="brand">BoaMesa</div>
       <nav class="top-links">
-        <a href="#">Registre-se</a>
-        <a href="#">Login</a>
+        <a href="#" id="link-register">Registre-se</a>
+        <a href="#" id="link-login">Login</a>
+        <span id="user-badge" class="user-badge" style="display:none"></span>
+        <a href="#" id="link-logout" style="display:none">Sair</a>
         <a href="#">Contato</a>
       </nav>
     </div>
@@ -40,10 +42,63 @@
 
   <main>
     <div class="container">
+      <section class="card add-form" id="add-section" style="display:none">
+        <h3>Adicionar item ao cardápio</h3>
+        <form id="add-dish-form">
+          <div class="form-grid">
+            <label>
+              Restaurante
+              <select id="dish-restaurant" required></select>
+            </label>
+            <label>
+              Nome do prato
+              <input id="dish-name" type="text" required>
+            </label>
+            <label>
+              Preço
+              <input id="dish-price" type="number" min="0" step="0.01" required>
+            </label>
+            <label>
+              Categoria
+              <select id="dish-category">
+                <option>Pratos</option>
+                <option>Bebidas</option>
+                <option>Sobremesas</option>
+                <option>Especiais</option>
+              </select>
+            </label>
+            <label class="full">
+              Ingredientes (separados por vírgula)
+              <input id="dish-ingredients" type="text" placeholder="queijo, tomate, manjericão">
+            </label>
+          </div>
+          <button class="btn btn-primary" type="submit">Adicionar</button>
+        </form>
+      </section>
       <section id="restaurantes" class="grid"></section>
       <div id="empty" class="card empty">Nenhum restaurante carregado. Use os botões acima.</div>
     </div>
   </main>
+
+  <div id="auth-modal" class="modal" style="display:none">
+    <div class="modal-card">
+      <h3 id="auth-title">Login</h3>
+      <form id="auth-form">
+        <label>
+          Usuário
+          <input id="auth-user" type="text" required>
+        </label>
+        <label>
+          Senha
+          <input id="auth-pass" type="password" required>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="auth-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="auth-submit">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <footer>
     <div class="footer-inner">
